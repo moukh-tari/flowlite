@@ -41,10 +41,10 @@ export function Topbar(props: TopbarProps) {
         <Menu className="size-4" />
       </IconButton>
 
-      <a href="#/" className="flex shrink-0 items-center gap-2 rounded-md pr-1" aria-label="FlowLite home">
+      <span className="hidden shrink-0 items-center gap-2 pr-1 sm:flex">
         <img src="/favicon.svg" alt="" className="size-7" />
         <span className="hidden text-[0.9375rem] font-bold tracking-tight text-ink sm:inline">FlowLite</span>
-      </a>
+      </span>
 
       <span aria-hidden="true" className="hidden h-6 w-px bg-rule sm:block" />
 
@@ -76,14 +76,11 @@ export function Topbar(props: TopbarProps) {
       />
 
       <input ref={fileInput} type="file" accept=".json,application/json" className="hidden" onChange={onFile} data-testid="import-input" />
-      <Button
-        variant="ghost"
-        className="hidden md:inline-flex"
-        icon={<FileUp className="size-3.5" />}
-        onClick={() => fileInput.current?.click()}
-      >
-        Import
-      </Button>
+      <div className="hidden md:block">
+        <Button variant="ghost" icon={<FileUp className="size-3.5" />} onClick={() => fileInput.current?.click()}>
+          Import
+        </Button>
+      </div>
       <IconButton label="Import workflow file" className="md:hidden" onClick={() => fileInput.current?.click()}>
         <FileUp className="size-4" />
       </IconButton>
@@ -92,16 +89,25 @@ export function Topbar(props: TopbarProps) {
         <SlidersHorizontal className="size-4" />
       </IconButton>
 
-      <Button
-        icon={<Save className="size-3.5" />}
+      <IconButton
+        label="Save"
+        className="sm:hidden"
         onClick={props.onSave}
-        busy={editor.saving && !editor.running}
-        disabled={!editor.loaded || (!editor.dirty && !editor.isNew)}
-        title="Save (Ctrl+S)"
-        className="hidden sm:inline-flex"
+        disabled={!editor.loaded || editor.saving || (!editor.dirty && !editor.isNew)}
       >
-        Save
-      </Button>
+        <Save className="size-4" />
+      </IconButton>
+      <div className="hidden sm:block">
+        <Button
+          icon={<Save className="size-3.5" />}
+          onClick={props.onSave}
+          busy={editor.saving && !editor.running}
+          disabled={!editor.loaded || (!editor.dirty && !editor.isNew)}
+          title="Save (Ctrl+S)"
+        >
+          Save
+        </Button>
+      </div>
       <Button
         variant="primary"
         icon={<Play className="size-3.5" />}

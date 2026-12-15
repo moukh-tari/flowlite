@@ -73,7 +73,7 @@ export function RunPanel({ editor, onRun, onFocusStep }: RunPanelProps) {
           id="run-tabpanel"
           role="tabpanel"
           aria-labelledby={`run-tab-${tab}`}
-          className="h-48 overflow-y-auto border-t border-rule bg-paper"
+          className="h-40 overflow-y-auto border-t border-rule bg-paper sm:h-48"
         >
           {run && !editor.runIsCurrent && tab !== 'history' && (
             <p className="border-b border-caution/25 bg-caution-tint px-4 py-1.5 text-2xs text-[#7a5112]">

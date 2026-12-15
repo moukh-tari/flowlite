@@ -1,5 +1,6 @@
 package com.flowlite.workflow;
 
+import com.flowlite.common.BadRequestException;
 import com.flowlite.common.ResourceNotFoundException;
 import com.flowlite.common.VersionConflictException;
 import com.flowlite.run.WorkflowRun;
@@ -16,6 +17,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class WorkflowService {
+
+    static final int MAX_DEFINITION_BYTES = 256 * 1024;
 
     private final WorkflowRepository workflows;
     private final WorkflowRunRepository runs;
@@ -60,7 +63,7 @@ public class WorkflowService {
     @Transactional
     public WorkflowDetail create(WorkflowRequest request) {
         Workflow workflow = new Workflow(request.name().strip(), clean(request.description()),
-                json.writeValueAsString(request.definition()), clock.instant());
+                serialize(request.definition()), clock.instant());
         return toDetail(workflows.saveAndFlush(workflow));
     }
 
@@ -72,7 +75,7 @@ public class WorkflowService {
                     "This workflow changed since you opened it. Reload to get the latest version before saving.");
         }
         workflow.update(request.name().strip(), clean(request.description()),
-                json.writeValueAsString(request.definition()), clock.instant());
+                serialize(request.definition()), clock.instant());
         return toDetail(workflows.saveAndFlush(workflow));
     }
 
@@ -95,6 +98,14 @@ public class WorkflowService {
         WorkflowDefinition definition = definitionOf(workflow);
         return new WorkflowDetail(workflow.getId(), workflow.getName(), workflow.getDescription(), definition,
                 workflow.getVersion(), workflow.getCreatedAt(), workflow.getUpdatedAt(), validator.validate(definition));
+    }
+
+    private String serialize(WorkflowDefinition definition) {
+        String text = json.writeValueAsString(definition);
+        if (text.length() > MAX_DEFINITION_BYTES) {
+            throw new BadRequestException("Workflows can be up to 256 KB. Trim the Start step's test input or remove steps.");
+        }
+        return text;
     }
 
     private static String clean(String description) {

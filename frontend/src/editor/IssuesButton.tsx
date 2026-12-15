@@ -63,11 +63,15 @@ export function IssuesButton({ report, pending, failed, open, onOpenChange, onSe
         type="button"
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-label={label}
+        title={label}
         onClick={() => onOpenChange(!open)}
-        className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors hover:bg-ink/5 ${tone}`}
+        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-semibold transition-colors hover:bg-ink/5 ${tone}`}
       >
         {pending && report ? <Spinner /> : icon}
-        <span>{label}</span>
+        <span className="hidden sm:inline" aria-hidden="true">
+          {label}
+        </span>
       </button>
       {open && (
         <div

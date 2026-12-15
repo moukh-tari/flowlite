@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-flowlite}
+      POSTGRES_USER: ${POSTGRES_USER:-flowlite}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-flowlite}
+    volumes:
+      - flowlite-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-flowlite}
+      DATABASE_USERNAME: ${POSTGRES_USER:-flowlite}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-flowlite}
+      FLOWLITE_SAMPLES: ${FLOWLITE_SAMPLES:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FLOWLITE_PORT:-8081}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  flowlite-data:

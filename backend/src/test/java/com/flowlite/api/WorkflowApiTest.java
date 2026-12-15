@@ -138,6 +138,16 @@ class WorkflowApiTest extends ApiTest {
     }
 
     @Test
+    void rejectsOversizedDefinitions() throws Exception {
+        String bigInput = "{\"nodes\": [{\"id\": \"s\", \"type\": \"START\", \"config\": {\"input\": {\"blob\": \""
+                + "x".repeat(300_000) + "\"}}}], \"edges\": []}";
+
+        mvc.perform(post("/api/workflows").contentType(MediaType.APPLICATION_JSON).content(workflow("Huge", bigInput)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.startsWith("Workflows can be up to 256 KB.")));
+    }
+
+    @Test
     void validatesAnUnsavedDefinition() throws Exception {
         mvc.perform(post("/api/workflows/validate").contentType(MediaType.APPLICATION_JSON).content(ORDER_DEFINITION))
                 .andExpect(status().isOk())
