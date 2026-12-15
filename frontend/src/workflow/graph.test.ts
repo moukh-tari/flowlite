@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { orderDefinition } from '../test/fixtures';
-import { blankDraft, checkConnection, connect, createStep, draftSignature, logicSignature, toDefinition, toFlow } from './graph';
+import { blankDraft, checkConnection, connect, createStep, draftSignature, findFreePosition, logicSignature, toDefinition, toFlow } from './graph';
 
 describe('toFlow and toDefinition', () => {
   it('round-trips a definition', () => {
@@ -114,4 +114,30 @@ it('starts new workflows with Start connected to End', () => {
   const draft = blankDraft();
   expect(draft.definition.nodes.map((node) => node.type)).toEqual(['START', 'END']);
   expect(draft.definition.edges).toHaveLength(1);
+});
+
+describe('findFreePosition', () => {
+  const { nodes } = toFlow(orderDefinition);
+
+  it('keeps the spot when it is free', () => {
+    expect(findFreePosition({ x: 300, y: 400 }, nodes)).toEqual({ x: 300, y: 400 });
+  });
+
+  it('moves to the nearest spot that clears existing steps', () => {
+    // "check" sits at (300, 100), so a step there has to move straight up or down.
+    const spot = findFreePosition({ x: 310, y: 110 }, nodes);
+
+    expect(spot.x).toBe(310);
+    expect(Math.abs(spot.y - 110)).toBe(64 + 24);
+  });
+
+  it('never stacks repeated additions', () => {
+    const placed = [...nodes];
+    for (let i = 0; i < 6; i += 1) {
+      placed.push(createStep('LOG', findFreePosition({ x: 310, y: 110 }, placed), placed));
+    }
+    const spots = placed.slice(nodes.length).map((node) => `${node.position.x},${node.position.y}`);
+
+    expect(new Set(spots).size).toBe(6);
+  });
 });

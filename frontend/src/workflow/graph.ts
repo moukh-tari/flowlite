@@ -74,6 +74,50 @@ export function createStep(type: NodeType, position: { x: number; y: number }, e
   };
 }
 
+const STEP_SIZE = { width: 224, height: 64 };
+const GAP = 24;
+
+/**
+ * The free spot nearest to {@code desired} where a step won't overlap existing
+ * ones, searching outwards ring by ring so new steps land close to where the
+ * user is looking and never stack.
+ */
+export function findFreePosition(desired: { x: number; y: number }, nodes: StepNode[]): { x: number; y: number } {
+  const overlaps = (x: number, y: number) =>
+    nodes.some((node) => {
+      const width = node.measured?.width ?? STEP_SIZE.width;
+      const height = node.measured?.height ?? STEP_SIZE.height;
+      return (
+        x < node.position.x + width + GAP &&
+        x + STEP_SIZE.width + GAP > node.position.x &&
+        y < node.position.y + height + GAP &&
+        y + STEP_SIZE.height + GAP > node.position.y
+      );
+    });
+  const dx = STEP_SIZE.width + GAP;
+  const dy = STEP_SIZE.height + GAP;
+  for (let ring = 0; ring <= 4; ring += 1) {
+    for (const [col, row] of ringOffsets(ring)) {
+      const x = desired.x + col * dx;
+      const y = desired.y + row * dy;
+      if (!overlaps(x, y)) return { x: Math.round(x), y: Math.round(y) };
+    }
+  }
+  return { x: Math.round(desired.x), y: Math.round(desired.y) };
+}
+
+/** Grid offsets at a given distance from the centre, nearest first (vertical before horizontal). */
+function ringOffsets(ring: number): [number, number][] {
+  if (ring === 0) return [[0, 0]];
+  const cells: [number, number][] = [];
+  for (let col = -ring; col <= ring; col += 1) {
+    for (let row = -ring; row <= ring; row += 1) {
+      if (Math.max(Math.abs(col), Math.abs(row)) === ring) cells.push([col, row]);
+    }
+  }
+  return cells.sort((a, b) => Math.abs(a[0]) + Math.abs(a[1]) - (Math.abs(b[0]) + Math.abs(b[1])) || Math.abs(a[0]) - Math.abs(b[0]));
+}
+
 /** The starting point for a new workflow: Start connected to End. */
 export function blankDraft(): WorkflowDraft {
   return {

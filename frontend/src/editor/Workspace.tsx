@@ -11,7 +11,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
 import { useHashRoute, type Route } from '../hooks/useHashRoute';
 import { exportFileName, exportWorkflow, parseWorkflowFile } from '../workflow/fileFormat';
-import { blankDraft, createStep } from '../workflow/graph';
+import { blankDraft, createStep, findFreePosition } from '../workflow/graph';
 import { Canvas } from './Canvas';
 import { Inspector } from './Inspector';
 import { CanvasOverlayContext, groupIssues } from './overlay';
@@ -179,9 +179,8 @@ export function Workspace() {
       const centre = rect
         ? screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
         : { x: 0, y: 0 };
-      // Nudge each new step so repeated clicks don't stack exactly on top of each other.
-      const offset = (editor.nodes.length % 5) * 24;
-      editor.addStep(createStep(type, { x: centre.x - 120 + offset, y: centre.y - 32 + offset }, editor.nodes));
+      const position = findFreePosition({ x: centre.x - 112, y: centre.y - 32 }, editor.nodes);
+      editor.addStep(createStep(type, position, editor.nodes));
       setLibraryOpen(false);
     },
     [editor, screenToFlowPosition],

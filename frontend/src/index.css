@@ -150,3 +150,8 @@
     transition: none;
   }
 }
+
+/* Keep edge buttons (like "remove connection") above the edge's own hit area. */
+.react-flow__edgelabel-renderer {
+  z-index: 1001;
+}
