@@ -1,0 +1,122 @@
+{
+  "name": "Cold chain temperature alert",
+  "description": "Raises an alert when a medicine fridge reads above 8 °C.",
+  "definition": {
+    "nodes": [
+      {
+        "id": "start",
+        "type": "START",
+        "label": "Sensor reading",
+        "position": {
+          "x": 0,
+          "y": 170
+        },
+        "config": {
+          "input": {
+            "sensor": {
+              "id": "FRIDGE-03",
+              "location": "Pharmacy B",
+              "celsius": 9.4
+            }
+          }
+        }
+      },
+      {
+        "id": "too-warm",
+        "type": "CONDITION",
+        "label": "Above 8 °C?",
+        "position": {
+          "x": 300,
+          "y": 150
+        },
+        "config": {
+          "field": "sensor.celsius",
+          "operator": "GREATER_THAN",
+          "value": "8"
+        }
+      },
+      {
+        "id": "log-alert",
+        "type": "LOG",
+        "label": "Raise temperature alert",
+        "position": {
+          "x": 640,
+          "y": 40
+        },
+        "config": {
+          "level": "ERROR",
+          "message": "{{sensor.location}} fridge {{sensor.id}} is at {{sensor.celsius}} °C, above the 8 °C limit."
+        }
+      },
+      {
+        "id": "end-alert",
+        "type": "END",
+        "label": "Alert raised",
+        "position": {
+          "x": 980,
+          "y": 50
+        },
+        "config": {
+          "outcome": "Alert raised"
+        }
+      },
+      {
+        "id": "log-ok",
+        "type": "LOG",
+        "label": "Record normal reading",
+        "position": {
+          "x": 640,
+          "y": 300
+        },
+        "config": {
+          "level": "INFO",
+          "message": "{{sensor.id}} reads {{sensor.celsius}} °C. No action needed."
+        }
+      },
+      {
+        "id": "end-ok",
+        "type": "END",
+        "label": "In range",
+        "position": {
+          "x": 980,
+          "y": 310
+        },
+        "config": {
+          "outcome": "No action needed"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-start-too-warm",
+        "source": "start",
+        "target": "too-warm",
+        "sourceHandle": ""
+      },
+      {
+        "id": "e-too-warm-log-alert",
+        "source": "too-warm",
+        "target": "log-alert",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e-log-alert-end-alert",
+        "source": "log-alert",
+        "target": "end-alert",
+        "sourceHandle": ""
+      },
+      {
+        "id": "e-too-warm-log-ok",
+        "source": "too-warm",
+        "target": "log-ok",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e-log-ok-end-ok",
+        "source": "log-ok",
+        "target": "end-ok",
+        "sourceHandle": ""
+      }
+    ]
+  }
+}

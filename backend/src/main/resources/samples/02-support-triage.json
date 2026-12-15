@@ -1,0 +1,183 @@
+{
+  "name": "Support ticket triage",
+  "description": "Pages on-call for urgent tickets, routes enterprise customers to their account team and queues everything else.",
+  "definition": {
+    "nodes": [
+      {
+        "id": "start",
+        "type": "START",
+        "label": "Ticket received",
+        "position": {
+          "x": 0,
+          "y": 200
+        },
+        "config": {
+          "input": {
+            "ticket": {
+              "id": "T-2291",
+              "subject": "Checkout page returns 502",
+              "priority": "normal",
+              "customer": {
+                "plan": "enterprise",
+                "region": "EU"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "urgent",
+        "type": "CONDITION",
+        "label": "Marked urgent?",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "config": {
+          "field": "ticket.priority",
+          "operator": "EQUALS",
+          "value": "urgent"
+        }
+      },
+      {
+        "id": "log-page",
+        "type": "LOG",
+        "label": "Page on-call",
+        "position": {
+          "x": 640,
+          "y": 40
+        },
+        "config": {
+          "level": "ERROR",
+          "message": "Paging on-call for {{ticket.id}}: {{ticket.subject}}"
+        }
+      },
+      {
+        "id": "end-paged",
+        "type": "END",
+        "label": "Escalated",
+        "position": {
+          "x": 980,
+          "y": 50
+        },
+        "config": {
+          "outcome": "Escalated to on-call"
+        }
+      },
+      {
+        "id": "enterprise",
+        "type": "CONDITION",
+        "label": "Enterprise plan?",
+        "position": {
+          "x": 640,
+          "y": 300
+        },
+        "config": {
+          "field": "ticket.customer.plan",
+          "operator": "EQUALS",
+          "value": "enterprise"
+        }
+      },
+      {
+        "id": "log-account",
+        "type": "LOG",
+        "label": "Route to account team",
+        "position": {
+          "x": 980,
+          "y": 220
+        },
+        "config": {
+          "level": "INFO",
+          "message": "Routing {{ticket.id}} to the {{ticket.customer.region}} account team."
+        }
+      },
+      {
+        "id": "end-account",
+        "type": "END",
+        "label": "Routed",
+        "position": {
+          "x": 1300,
+          "y": 230
+        },
+        "config": {
+          "outcome": "Routed to account team"
+        }
+      },
+      {
+        "id": "log-queue",
+        "type": "LOG",
+        "label": "Add to general queue",
+        "position": {
+          "x": 980,
+          "y": 420
+        },
+        "config": {
+          "level": "INFO",
+          "message": "Added {{ticket.id}} to the general support queue."
+        }
+      },
+      {
+        "id": "end-queue",
+        "type": "END",
+        "label": "Queued",
+        "position": {
+          "x": 1300,
+          "y": 430
+        },
+        "config": {
+          "outcome": "Queued"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-start-urgent",
+        "source": "start",
+        "target": "urgent",
+        "sourceHandle": ""
+      },
+      {
+        "id": "e-urgent-log-page",
+        "source": "urgent",
+        "target": "log-page",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e-log-page-end-paged",
+        "source": "log-page",
+        "target": "end-paged",
+        "sourceHandle": ""
+      },
+      {
+        "id": "e-urgent-enterprise",
+        "source": "urgent",
+        "target": "enterprise",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e-enterprise-log-account",
+        "source": "enterprise",
+        "target": "log-account",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e-log-account-end-account",
+        "source": "log-account",
+        "target": "end-account",
+        "sourceHandle": ""
+      },
+      {
+        "id": "e-enterprise-log-queue",
+        "source": "enterprise",
+        "target": "log-queue",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e-log-queue-end-queue",
+        "source": "log-queue",
+        "target": "end-queue",
+        "sourceHandle": ""
+      }
+    ]
+  }
+}

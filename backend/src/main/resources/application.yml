@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: flowlite
+  datasource:
+    # Defaults to a local H2 file so the API runs with no database server.
+    # Docker Compose points this at PostgreSQL.
+    url: ${DATABASE_URL:jdbc:h2:file:./data/flowlite;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}
+    username: ${DATABASE_USERNAME:flowlite}
+    password: ${DATABASE_PASSWORD:flowlite}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  jackson:
+    default-property-inclusion: non_null
+
+flowlite:
+  samples:
+    enabled: ${FLOWLITE_SAMPLES:true}
+  engine:
+    max-steps: 500
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

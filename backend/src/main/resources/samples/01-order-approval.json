@@ -1,0 +1,126 @@
+{
+  "name": "Order approval routing",
+  "description": "Sends large orders to finance for approval and approves the rest automatically.",
+  "definition": {
+    "nodes": [
+      {
+        "id": "start",
+        "type": "START",
+        "label": "New order",
+        "position": {
+          "x": 0,
+          "y": 170
+        },
+        "config": {
+          "input": {
+            "order": {
+              "id": "SO-10482",
+              "total": 1840.5,
+              "currency": "EUR",
+              "customer": {
+                "name": "Brightline Studio",
+                "tier": "gold"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "over-limit",
+        "type": "CONDITION",
+        "label": "Over approval limit?",
+        "position": {
+          "x": 300,
+          "y": 150
+        },
+        "config": {
+          "field": "order.total",
+          "operator": "GREATER_THAN",
+          "value": "1000"
+        }
+      },
+      {
+        "id": "log-finance",
+        "type": "LOG",
+        "label": "Ask finance to approve",
+        "position": {
+          "x": 640,
+          "y": 40
+        },
+        "config": {
+          "level": "WARN",
+          "message": "Order {{order.id}} for {{order.total}} {{order.currency}} needs finance approval."
+        }
+      },
+      {
+        "id": "end-review",
+        "type": "END",
+        "label": "Waiting on finance",
+        "position": {
+          "x": 980,
+          "y": 50
+        },
+        "config": {
+          "outcome": "Sent for approval"
+        }
+      },
+      {
+        "id": "log-auto",
+        "type": "LOG",
+        "label": "Approve automatically",
+        "position": {
+          "x": 640,
+          "y": 300
+        },
+        "config": {
+          "level": "INFO",
+          "message": "Order {{order.id}} approved automatically for {{order.customer.name}}."
+        }
+      },
+      {
+        "id": "end-approved",
+        "type": "END",
+        "label": "Approved",
+        "position": {
+          "x": 980,
+          "y": 310
+        },
+        "config": {
+          "outcome": "Approved"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-start-over-limit",
+        "source": "start",
+        "target": "over-limit",
+        "sourceHandle": ""
+      },
+      {
+        "id": "e-over-limit-log-finance",
+        "source": "over-limit",
+        "target": "log-finance",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e-log-finance-end-review",
+        "source": "log-finance",
+        "target": "end-review",
+        "sourceHandle": ""
+      },
+      {
+        "id": "e-over-limit-log-auto",
+        "source": "over-limit",
+        "target": "log-auto",
+        "sourceHandle": "false"
+      },
+      {
+        "id": "e-log-auto-end-approved",
+        "source": "log-auto",
+        "target": "end-approved",
+        "sourceHandle": ""
+      }
+    ]
+  }
+}
