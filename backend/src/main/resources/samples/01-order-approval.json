@@ -28,7 +28,7 @@
       {
         "id": "over-limit",
         "type": "CONDITION",
-        "label": "Over approval limit?",
+        "label": "Over the limit?",
         "position": {
           "x": 300,
           "y": 150
@@ -44,7 +44,7 @@
         "type": "LOG",
         "label": "Ask finance to approve",
         "position": {
-          "x": 640,
+          "x": 600,
           "y": 40
         },
         "config": {
@@ -57,7 +57,7 @@
         "type": "END",
         "label": "Waiting on finance",
         "position": {
-          "x": 980,
+          "x": 900,
           "y": 50
         },
         "config": {
@@ -69,7 +69,7 @@
         "type": "LOG",
         "label": "Approve automatically",
         "position": {
-          "x": 640,
+          "x": 600,
           "y": 300
         },
         "config": {
@@ -82,7 +82,7 @@
         "type": "END",
         "label": "Approved",
         "position": {
-          "x": 980,
+          "x": 900,
           "y": 310
         },
         "config": {

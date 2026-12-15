@@ -40,7 +40,7 @@
         "type": "LOG",
         "label": "Raise temperature alert",
         "position": {
-          "x": 640,
+          "x": 600,
           "y": 40
         },
         "config": {
@@ -53,7 +53,7 @@
         "type": "END",
         "label": "Alert raised",
         "position": {
-          "x": 980,
+          "x": 900,
           "y": 50
         },
         "config": {
@@ -65,7 +65,7 @@
         "type": "LOG",
         "label": "Record normal reading",
         "position": {
-          "x": 640,
+          "x": 600,
           "y": 300
         },
         "config": {
@@ -78,7 +78,7 @@
         "type": "END",
         "label": "In range",
         "position": {
-          "x": 980,
+          "x": 900,
           "y": 310
         },
         "config": {

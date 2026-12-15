@@ -1,0 +1,152 @@
+@import 'tailwindcss';
+@import '@xyflow/react/style.css';
+
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink: #18242f;
+  --color-ink-soft: #2c3a47;
+  --color-slate: #5b6b78;
+  --color-mist: #93a1ab;
+  --color-rule: #d3dbdf;
+  --color-board: #e6ecee;
+  --color-panel: #f8fafa;
+  --color-paper: #ffffff;
+
+  --color-go: #1e7f55;
+  --color-go-tint: #e3f1ea;
+  --color-caution: #b7791f;
+  --color-caution-tint: #f8eedb;
+  --color-route: #2f5fa7;
+  --color-route-tint: #e4ecf7;
+  --color-halt: #b4303a;
+  --color-halt-tint: #f7e3e4;
+
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+
+  --animate-sheet-in: sheet-in 180ms ease-out;
+  --animate-fade-in: fade-in 160ms ease-out;
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-board font-sans text-sm text-ink antialiased;
+    font-weight: 450;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-route);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-route-tint);
+  }
+}
+
+@layer components {
+  .field-input {
+    @apply w-full rounded-md border border-rule bg-paper px-2.5 py-1.5 text-sm text-ink transition-colors placeholder:text-mist hover:border-mist focus:border-route focus:outline-none focus:ring-2 focus:ring-route/20 disabled:bg-panel disabled:text-slate;
+  }
+
+  .field-input[aria-invalid='true'] {
+    @apply border-halt focus:border-halt focus:ring-halt/20;
+  }
+}
+
+/* ---- React Flow, restyled as a signal board ---------------------------- */
+
+.react-flow {
+  --xy-background-color: var(--color-board);
+  --xy-edge-stroke: var(--color-slate);
+  --xy-edge-stroke-selected: var(--color-route);
+  --xy-connectionline-stroke: var(--color-route);
+  --xy-handle-background-color: var(--color-paper);
+  --xy-handle-border-color: var(--color-ink);
+  --xy-selection-background-color: rgb(47 95 167 / 0.08);
+  --xy-selection-border: 1px dashed var(--color-route);
+  --xy-controls-button-background-color: var(--color-paper);
+  --xy-controls-button-background-color-hover: var(--color-panel);
+  --xy-controls-button-color: var(--color-ink);
+  --xy-controls-button-border-color: var(--color-rule);
+  --xy-minimap-background-color: var(--color-panel);
+  --xy-attribution-background-color: transparent;
+}
+
+.react-flow__node {
+  font-family: var(--font-sans);
+}
+
+.react-flow__handle {
+  width: 11px;
+  height: 11px;
+  border-width: 2px;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.react-flow__handle:hover,
+.react-flow__handle.connectingto {
+  transform: scale(1.35);
+  background: var(--color-route);
+  border-color: var(--color-route);
+}
+
+.react-flow__controls {
+  box-shadow: none;
+  border: 1px solid var(--color-rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.react-flow__minimap {
+  border: 1px solid var(--color-rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* The route a run took: drawn as lit track. */
+.track-path {
+  transition: stroke 200ms ease, stroke-width 200ms ease, opacity 200ms ease;
+}
+
+.track-lit {
+  stroke-dasharray: 8 6;
+  animation: track-flow 900ms linear infinite;
+}
+
+@keyframes track-flow {
+  to { stroke-dashoffset: -28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-lit {
+    animation: none;
+    stroke-dasharray: none;
+  }
+  .track-path,
+  .react-flow__handle {
+    transition: none;
+  }
+}
